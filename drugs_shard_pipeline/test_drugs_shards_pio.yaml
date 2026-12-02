@@ -1,0 +1,59 @@
+# GEOM-DRUGS: evaluate the prebuilt test shards with scripts/evaluate_drugs_shards.py.
+#
+# Input provenance:
+#   original split: data/processed_drugs/test_1000/
+#   prebuilt shards: data/geom_drugs_shards/test/
+#
+# The test shards must have been generated with:
+#   --mode test --n-eigenfuncs 32 --save-mol
+#
+# Run:
+#   python scripts/evaluate_drugs_shards.py --config drugs_shard_pipeline/test_drugs_shards_pio.yaml
+
+precision: bf16
+resume_from_path: "checkpoints/model_drugs.ckpt"
+
+test:
+  accelerator: gpu
+  devices: auto
+  strategy: ddp_find_unused_parameters_true
+  seed: 42
+  limit_val_batches: 1.0
+  log_dir: "./logs"
+  viz_dir: "./artifacts/viz_test_drugs"
+
+data_config:
+  data_type: molecule
+  geometry: graph
+  coord_sys: intrinsic
+  dataset: geom_drugs_shards
+
+  shard_root: "data/geom_drugs_shards"
+  n_eigenfuncs: 32
+
+  batch_size: 128
+  num_workers: 8
+  pin_memory: true
+  persistent_workers: true
+  prefetch_factor: 2
+
+  test_set_config:
+    # The custom test runner opens:
+    # data/geom_drugs_shards/test/
+    mode: test
+    shard_root: "data/geom_drugs_shards"
+
+    batch_size: 128
+    n_eigenfuncs: 32
+    nsamples: null
+    check_finite: true
+    drop_last: false
+
+model_config:
+  params:
+    online_sample: true
+    online_evaluation: true
+
+    sampling_config:
+      sampling_fn: unipc # [standard, ddim, unipc]
+      num_timesteps_ddim: 50

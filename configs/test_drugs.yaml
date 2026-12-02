@@ -1,0 +1,25 @@
+eval_freq: 1
+
+resume_from_path: ""
+
+data_config:
+    dataset: 'geom_drugs'
+    path: "data/processed_drugs"
+    num_workers: 4
+    pin_memory: true
+    persistent_workers: true
+    prefetch_factor: 2
+    val_set_config:
+        batch_size: 128
+        mode: 'test'
+        max_confs: 10000
+        n_molecules: 1000
+
+model_config:
+    params:
+        online_sample: True
+        online_evaluation: True
+
+        sampling_config:
+            sampling_fn: ddim # [standard, ddim, unipc]
+            num_timesteps_ddim: 10    # ddim / unipc

@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environments and IDE state
+.venv/
+venv/
+.idea/
+.vscode/
+
+# Experiment outputs and local data
+artifacts/
+logs/
+release/
+data/*
+!data/README.md
+checkpoints/*
+!checkpoints/README.md
+*.ckpt
+*.pt
+
+# Notebook checkpoints
+.ipynb_checkpoints/

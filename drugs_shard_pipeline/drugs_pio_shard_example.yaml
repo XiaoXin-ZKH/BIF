@@ -1,0 +1,101 @@
+eval_freq: 15000
+precision: bf16
+resume_from_path: none
+max_steps: 750000
+
+accumulate_grad_batches: 8
+
+data_config:
+    data_type: molecule
+    geometry: 'graph'
+    coord_sys: 'intrinsic'
+    dataset: 'geom_drugs'
+
+    path: 'data/processed_drugs'
+    shard_root: 'data/geom_drugs_shards'
+
+    num_workers: 4
+    prefetch_factor: 2
+    pin_memory: True
+    persistent_workers: True
+
+    batch_size: 64
+
+    train_set_config:
+        n_eigenfuncs: 32
+        mode: 'train'
+        max_confs: 20
+        shuffle_shards: True
+        shuffle_within_shard: True
+        check_finite: True
+
+    val_set_config:
+        batch_size: 128
+        n_eigenfuncs: 32
+        mode: 'val'
+        max_confs: 20
+        n_molecules: 20
+        shuffle_shards: False
+        shuffle_within_shard: False
+        check_finite: True
+
+model_config:
+    target: models.bif.BIF
+    params:
+        input_coord_num_channels: 105
+        input_signal_num_channels: 3
+        npoints_context: [1024]
+        npoints_query: [1024]
+        online_sample: True
+        online_evaluation: True
+        randperm: False
+        threshold: 0.75
+
+        architecture_config:
+            target: models.architectures.PerceiverIO
+            params:
+                use_flash: True
+                use_mask: True
+
+                d_model: 512
+                num_latents: 128
+                d_latents: 256
+                num_blocks: 6
+                num_self_attends_per_block: 2
+                num_self_attention_heads: 4
+                num_cross_attention_heads: 4
+
+                time_sinusoidal_dim: 256
+                signal_num_channels: ???
+                proj_dim: ???
+                pos_embed_apply: both
+                pos_embed_config:
+                    target: models.pos_embed.PosEmbed
+                    params:
+                        embed_type: trainable
+                        input_num_channels: 105
+                        output_num_channels: 128
+                        num_freq: 10
+
+        sampling_config:
+            sampling_fn: ddim
+            num_timesteps_ddim: 50
+            eta_ddim: 1.0
+
+        loss_config:
+            target: torch.nn.MSELoss
+            params:
+                reduction: 'none'
+                reduce: False
+
+        train_config:
+            lr: 1e-4
+            warmup_steps: 30000
+            max_steps: ???
+            beta_schedule: cosine
+            linear_start: 1e-4
+            linear_end: 2e-2
+            cosine_s: 8e-3
+            num_timesteps: 1000
+            ema_decay: 0.999
+            gradient_clip_val: 2.0

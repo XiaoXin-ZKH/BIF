@@ -1,0 +1,25 @@
+eval_freq: 1
+
+resume_from_path: "checkpoints/model_drugs.ckpt"
+
+data_config:
+    dataset: 'geom_xl'
+    path: "data/processed_drugs/test_xl"
+    num_workers: 8
+    pin_memory: true
+    persistent_workers: true
+    prefetch_factor: 2
+    val_set_config:
+        batch_size: 100
+        mode: 'test'
+        max_confs: 10000
+        n_molecules: 1000
+
+model_config:
+    params:
+        online_sample: True
+        online_evaluation: True
+
+        sampling_config:
+            sampling_fn: unipc # [standard, ddim, unipc]
+            num_timesteps_ddim: 5  # ddim / unipc
