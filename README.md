@@ -56,6 +56,3 @@ python scripts/evaluate_drugs_shards.py --config drugs_shard_pipeline/test_drugs
 
 Both examples require the corresponding GEOM data or prebuilt shards. `configs/test_qm9.yaml` is an example for a separate QM9 checkpoint, which is not included.
 
-## Publication metadata
-
-Authors, manuscript citation, license, GitHub repository URL, and Zenodo DOI must be supplied before public release.
